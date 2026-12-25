@@ -43,3 +43,7 @@ body{background:#f1f5f2}
 .googleHelp p{font-size:14px;margin-bottom:8px}
 .gateShell .link.wide{font-size:14px;margin:0;min-height:40px}
 @media(max-width:740px){.gateBrand{padding:19px 8px}.gateBrand img{width:64px}.gateBrand h1{font-size:30px;margin:6px auto 0}.gateBrand p{margin:4px}.gateNav span{flex:1}.identityRow{padding:10px;gap:8px;font-size:13px}.gateShell .gateContent{padding:17px}.gateShell .wide{min-height:46px}.googleHelp{margin-top:14px;padding-top:8px}}
+
+#parents:empty{display:none}
+#parents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));column-gap:18px}
+#apply select[name=house]{width:100%;text-overflow:ellipsis}

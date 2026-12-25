@@ -1,4 +1,6 @@
 const openFiles=new Set(['/','/index.html','/fields.js','/access.js','/access.css','/main.css','/sw.js','/pattern.svg','/emblem192.png','/emblem512.png','/emblem64.png','/demo-gate.jpg','/app.webmanifest'])
+// Expose only the founding names for selection, never the directory's other fields.
+const houseNames=houses.map(([name])=>name)
 async function digest(value){
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),v=>v.toString(16).padStart(2,'0')).join('')
 }
@@ -6,9 +8,9 @@ async function access(req,db,user,email,admin,path){
  const get=req.method==='GET'
  if(!user)return fail(401)
  if(get&&path==='/api/access'){
-  if(admin)return json({admin:true,state:'approved',email})
+  if(admin)return json({admin:true,state:'approved',email,houseNames})
   const row=await db.prepare('SELECT id,state,note,details,revision FROM membership WHERE account=?').bind(user).first()
-  return json({email,state:row?.state||'new',caseId:row?.id,note:row?.note,revision:row?.revision,profile:row?JSON.parse(row.details):null})
+  return json({email,houseNames:!row||row.state==='changes'?houseNames:undefined,state:row?.state||'new',caseId:row?.id,note:row?.note,revision:row?.revision,profile:row?JSON.parse(row.details):null})
  }
  if(get&&path==='/api/reviews'){
   if(!admin)return fail(403)
@@ -24,9 +26,9 @@ async function access(req,db,user,email,admin,path){
  const now=Date.now()
  if(path==='/api/access'){
   if(admin||!email||body.consent!==true)return fail(403)
-  const issue=enrollmentIssue(body.profile)
+  const issue=enrollmentIssue(body.profile,houseNames)
   if(issue)return json({issue},422)
-  const p=Object.fromEntries(enrollmentFields.flat().map(([key])=>[key,(body.profile[key]||'').trim()]))
+  const p=Object.fromEntries(enrollmentFields.flat().filter(([key])=>parentApplies(key,body.profile.branch)).map(([key])=>[key,(body.profile[key]||'').trim()]))
   const fingerprint=await digest([p.first,p.last,p.birth].join('').toLowerCase().replace(/[^\p{L}0-9]/gu,''))
   const details=JSON.stringify(p)
   const result=await db.prepare(`INSERT INTO membership(account,email,state,details,fingerprint,revision,updated)

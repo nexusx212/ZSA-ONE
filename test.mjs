@@ -19,27 +19,39 @@ for(let path of ['houses.js','identity.js','api/chat','api/reviews','member.js',
  await route(path,null,null,401);await route(path,'one',null,403)
 }
 await route('family.html','one',null,302)
-const profile={first:'Test',last:'Member',birth:'1999-02-12',house:'Example',branch:'Mother',father:'Test Parent',mother:'Test Mother',grandparent:'Example Elder',relative:'Another Relative',relation:'Aunt',country:'Nigeria',city:'Kano',language:'Hausa',status:'Employed',profession:'Engineer'}
-for(const changes of [{birth:'2020-01-01'},{birth:'2000-02-31'},{profession:''},{relative:''},{phone:'abc'}])await route('api/access','one',{profile:{...profile,...changes},consent:true},422)
+const names=(await (await route('api/access','one')).json()).houseNames
+assert.equal(names.length,61)
+assert.equal(new Set(names).size,61)
+assert(names.every(n=>typeof n==='string'&&n.length>0))
+const profile={first:'Test',last:'Member',birth:'1999-02-12',house:names[5]+' · ZSA-H006',branch:'Mother',father:'Test Parent',mother:'Test Mother',grandparent:'Example Elder',relative:'Another Relative',relation:'Aunt',country:'Nigeria',city:'Kano',language:'Hausa',status:'Employed',profession:'Engineer'}
+for(const changes of [{house:'invented'},{house:names[0]+' · ZSA-H061'},{branch:''},{mother:''},{branch:'Father',father:''},{branch:'Both parents',mother:''},{branch:'Both parents',father:''},{birth:'2020-01-01'},{birth:'2000-02-31'},{profession:''},{relative:''},{phone:'abc'}])await route('api/access','one',{profile:{...profile,...changes},consent:true},422)
 await route('api/access','one',{profile,consent:false},403)
-for(let user of ['one','two']){
+for(let user of ['one','two','both']){
+ profile.branch=user==='one'?'Mother':user==='two'?'Father':'Both parents'
  await route('api/access',user,{profile,consent:true,admin:true,state:'approved'})
  await route('api/access',user,{profile,consent:true},409)
  await route('api/chat',user,null,403)
- let {caseId,state}=await (await route('api/access',user)).json()
+ let {caseId,state,profile:saved,houseNames}=await (await route('api/access',user)).json()
+ assert.equal(houseNames,undefined)
+ assert.equal(saved.house,profile.house)
+ assert.equal(saved.father,user==='one'?undefined:'Test Parent')
+ assert.equal(saved.mother,user==='two'?undefined:'Test Mother')
  assert.equal(state,'pending')
  let decision={id:caseId,revision:1,state:'approved',house:6,generation:3,evidence:'Verified independently for test',checked:true}
  await route('api/reviews',user,decision,403)
  await route('api/reviews','owner',{...decision,checked:false},422)
  await route('api/reviews','owner',{...decision,state:'changes',note:'Check your names'})
- await route('api/access',user,{profile,consent:true,revision:2})
+ assert.deepEqual((await (await route('api/access',user)).json()).houseNames,names)
+ await route('api/access',user,{profile:saved,consent:true,revision:2})
  await route('api/reviews','owner',decision,409)
  await route('api/reviews','owner',{...decision,revision:3})
  await route('family.html',user)
  await route('member-placeholder.svg',user,null,403)
- assert((await (await route('member.js',user)).text()).includes('Test Member'))
+ const memberScript=await (await route('member.js',user)).text()
+ assert(memberScript.includes('Test Member'))
+ assert(memberScript.includes(user==='one'?'"mother":"Test Mother"':'"father":"Test Parent"'))
 }
-assert.equal((await (await route('api/reviews','owner')).json())[0].matches,1)
+assert.equal((await (await route('api/reviews','owner')).json())[0].matches,2)
 async function api(country='',body,user='one',status=200){
 let r=await worker.fetch(new Request('https://example.test/api/chat?country='+country,{headers:{'x-zsa-chat':'1','content-type':'application/json',...(user?{'oai-authenticated-user-id':user}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{})}),{DB})
 assert.equal(r.status,status);return r.json()}

@@ -1,13 +1,31 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert')
-const div={style:{},focus(){},elements:{status:{value:'Employed'},profession:{parentNode:{firstChild:{}}}}}
-const ctx={assert,document:{getElementById:()=>div,documentElement:{},querySelector:()=>div,querySelectorAll:()=>[]},localStorage:{getItem:()=>null},window:{addEventListener(){}},navigator:{},scrollTo(){},location:{hash:''},finishLaunch(){},fetch:async()=>({ok:true,json:async()=>({state:'new'})})}
+const div={style:{},focus(){},elements:{branch:{},status:{value:'Employed'},profession:{parentNode:{firstChild:{}}}}}
+const parentsBox={}
+const ctx={assert,parentsBox,document:{getElementById:id=>id==='parents'?parentsBox:div,documentElement:{},querySelector:()=>div,querySelectorAll:()=>[]},localStorage:{getItem:()=>null},window:{addEventListener(){}},navigator:{},scrollTo(){},location:{hash:''},finishLaunch(){},fetch:async()=>({ok:true,json:async()=>({state:'new'})})}
 const s=fs.readFileSync('public/fields.js','utf8')+'\n'+fs.readFileSync('public/access.js','utf8').replace('load().finally(finishLaunch)','')
 vm.runInNewContext(s+`
 for(ha of [true,false]){
- account={state:'new',email:'test@example.com'}
+ account={state:'new',email:'test@example.com',houseNames:Array.from({length:61},(_,i)=>'House '+(i+1))}
  welcome();assert(root.innerHTML.includes('data-go="signup"'));assert(root.innerHTML.includes('data-go="login"'))
- values={first:'Amina',last:'Example',birth:'1998-12-20',house:'House',branch:'Mother',father:'Parent A',mother:'Parent B',grandparent:'Example',relative:'Grandma',relation:'Grandmother',country:'Nigeria',city:'Kano',language:'Hausa',status:'Student',profession:'Accounting',career:'<test>'}
- assert.equal(enrollmentIssue(values),null)
+ values={first:'Amina',last:'Example',birth:'1998-12-20',house:'House 6 · ZSA-H006',branch:'Both parents',father:'Parent A',mother:'Parent B',grandparent:'Example',relative:'Grandma',relation:'Grandmother',country:'Nigeria',city:'Kano',language:'Hausa',status:'Student',profession:'Accounting',career:'<test>'}
+ assert.equal(enrollmentIssue(values,account.houseNames),null)
+ const initial={...values}
+ step=1
+ values.house='ZSA-H006'
+ values.branch=''
+ signup()
+ assert.equal((root.innerHTML.match(/<option value="House /g)||[]).length,61)
+ assert(root.innerHTML.includes('value="House 6 · ZSA-H006" selected'))
+ assert(!root.innerHTML.includes('name="mother"')&&!root.innerHTML.includes('name="father"'))
+ const controls=root.elements
+ for(const [branch,father,mother] of [['Father',true,false],['Both parents',true,true],['Mother',false,true],['Father',true,false],['',false,false]]){
+  controls.branch.value=branch
+  controls.branch.onchange()
+  assert.equal(parentsBox.innerHTML.includes('name="father" required'),father)
+  assert.equal(parentsBox.innerHTML.includes('name="mother" required'),mother)
+  assert.equal(enrollmentIssue({...initial,branch,father:father?'Parent A':'',mother:mother?'Parent B':''},account.houseNames),branch?null:'branch')
+ }
+ values=initial
  for(step=0;step<5;step++){
   signup()
   assert(root.innerHTML.includes(l(...enrollmentSteps[step])))

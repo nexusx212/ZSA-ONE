@@ -40,14 +40,31 @@ const tips=()=>[
  l('Your account email is used for contact. A phone number is optional. No street address is needed.','Za a yi amfani da imel ɗinka. Ba dole sai ka saka waya ko adireshin gida ba.'),
  l('Choose the option that fits you today. Students and apprentices can enter a subject or trade.','Zaɓi abin da ya dace da kai yanzu. Ɗalibai su rubuta fannin karatu ko sana’a.'),
  l('Check spelling, dates and family connections before sending.','Duba rubutu da kwanakin wata da dangantaka kafin aikawa.')]
+function parentInputs(){
+ return enrollmentFields[1].filter(([key])=>['father','mother'].includes(key)&&parentApplies(key,values.branch)).map(field).join('')
+}
+function signupField(def){
+ if(def[0]==='father')return '<div id="parents" class="span2" aria-live="polite">'+parentInputs()+'</div>'
+ if(def[0]==='mother')return ''
+ return field(def)
+}
 function field([key,en,hu,type,required]){
+ if(type==='house'){
+  const saved=String(values.house||'').trim().toLowerCase()
+  const options=account.houseNames.map((name,i)=>{
+   const label=houseOption(name,i)
+   const match=[label,name,label.slice(-8)].some(v=>v.toLowerCase()===saved)
+   return '<option value="'+escapeText(label)+'"'+(match?' selected':'')+'>'+escapeText(label)+'</option>'
+  })
+  return '<label class="span2">'+l(en,hu)+' *<select name="house" required><option value="">'+l('Select a founding House','Zaɓi gidan asali')+'</option>'+options.join('')+'</select></label>'
+ }
  const val=escapeText(values[key]),attrs=' name="'+key+'" '+(required?'required ':'')+' maxlength="'+(type==='textarea'?400:100)+'"'
  const auto={first:'given-name',last:'family-name',middle:'additional-name',birth:'bday',country:'country-name',state:'address-level1',city:'address-level2',phone:'tel',employer:'organization'}
  const control=Array.isArray(type)?'<select'+attrs+'><option value="">'+l('Select…','Zaɓi…')+'</option>'+type.map(pair=>'<option value="'+escapeText(pair[0])+'" '+(values[key]===pair[0]?'selected':'')+'>'+l(...pair)+'</option>').join('')+'</select>':type==='textarea'?'<textarea'+attrs+'>'+val+'</textarea>':'<input type="'+type+'"'+attrs+' value="'+val+'" autocomplete="'+(auto[key]||'off')+'" '+(key==='birth'?'min="1900-01-01" max="'+new Date().toISOString().slice(0,10)+'"':key==='phone'?'placeholder="+234 …"':'')+'>'
- return '<label class="'+(type==='textarea'||key==='house'?'span2':'')+'">'+l(en,hu)+(required?' *':'')+control+'</label>'
+ return '<label class="'+(type==='textarea'||key==='branch'?'span2':'')+'">'+l(en,hu)+(required?' *':'')+control+'</label>'
 }
 function summary(data,edit=false){
- return enrollmentFields.map((group,i)=>'<div class="reviewTitle"><h3>'+l(...enrollmentSteps[i])+'</h3>'+(edit?button('edit'+i,l('Edit','Gyara')):'')+'</div><div class="reviewGrid">'+group.filter(([key])=>data[key]).map(([key,en,hu,type])=>{
+ return enrollmentFields.map((group,i)=>'<div class="reviewTitle"><h3>'+l(...enrollmentSteps[i])+'</h3>'+(edit?button('edit'+i,l('Edit','Gyara')):'')+'</div><div class="reviewGrid">'+group.filter(([key])=>data[key]&&parentApplies(key,data.branch)).map(([key,en,hu,type])=>{
  const choice=Array.isArray(type)&&type.find(a=>a[0]===data[key])
  return '<div><small>'+l(en,hu)+'</small>'+escapeText(choice?l(...choice):data[key])+'</div>'
  }).join('')+'</div>').join('')
@@ -57,9 +74,19 @@ function signup(){
  view='signup'
  const preview=account.admin
  pageForm('<progress max="5" value="'+(step+1)+'"></progress><small>'+l('Sign up','Rajista')+' · '+(step+1)+' / 5'+(preview?l(' · Admin preview',' · Gwajin mai gudanarwa'):'')+'</small><h2>'+l(...enrollmentSteps[step])+'</h2><p>'+tips()[step]+'</p><form id="apply">'+
- (step<4?'<small>'+l('* Required','* Dole ne a cika')+'</small>'+(step===2?'<p>'+escapeText(account.email)+'</p>':'')+'<div class="fieldset">'+enrollmentFields[step].map(field).join('')+'</div>':
+ (step<4?'<small>'+l('* Required','* Dole ne a cika')+'</small>'+(step===2?'<p>'+escapeText(account.email)+'</p>':'')+'<div class="fieldset">'+enrollmentFields[step].map(signupField).join('')+'</div>':
  summary(values,true)+'<p>'+l('The association administrator will check your family link with House representatives and elders. This application is stored for membership review. Your contact and work details are not posted to the directory.','Mai gudanarwa zai tabbatar da dangantaka tare da wakilan gida da dattawa. Ana ajiye bayanan don tantancewa. Ba za a wallafa bayanan aiki ko tuntuɓa a kundin iyali ba.')+'</p>'+checkBox('consent',l('I confirm these details are accurate and consent to storage and family verification.','Na tabbatar bayanan gaskiya ne kuma na amince a adana su don tantancewa.')))+message()+actions(button('prev',step?l('Back','Baya'):l('Cancel','Soke'),'soft')+'<button class="primary">'+(step<4?l('Continue','Ci gaba'):preview?l('Finish preview','Gama gwaji'):l('Submit for review','Aika don tantancewa'))+'</button>')+'</form>')
  const form=document.querySelector('#apply')
+ if(step===1){
+  form.elements.branch.onchange=()=>{
+   values.branch=form.elements.branch.value
+   for(const key of ['father','mother']){
+    if(!parentApplies(key,values.branch))delete values[key]
+    else if(form.elements[key])values[key]=form.elements[key].value
+   }
+   document.getElementById('parents').innerHTML=parentInputs()
+  }
+ }
  if(step===3){
  const update=()=>{const required=['Employed','Self-employed','Business owner','Student','Apprentice'].includes(form.elements.status.value);form.elements.profession.required=required;form.elements.profession.parentNode.firstChild.textContent=l('Profession, trade or field of study','Aiki, sana’a ko fannin karatu')+(required?' *':'')}
  form.elements.status.onchange=update;update()
@@ -67,7 +94,7 @@ function signup(){
  form.onsubmit=async e=>{
  e.preventDefault();if(busy)return
  capture()
- const key=enrollmentIssue(values)
+ const key=enrollmentIssue(values,account.houseNames)
  if(key&&enrollmentFields[step]?.some(x=>x[0]===key)){
  warn(key==='birth'?l('Enter a valid birth date. Applicants must be 18 or older.','Shigar da ranar haihuwa. Shekaru 18 ko fiye kawai.'):l('Please check this field.','Duba wannan filin.'));form.elements[key].focus();return
  }
@@ -78,7 +105,10 @@ function signup(){
 }
 function capture(){
  const f=document.querySelector('#apply')
- if(f&&step<4)for(const [k,v] of new FormData(f))values[k]=v.trim()
+ if(f&&step<4){
+  for(const [k,v] of new FormData(f))values[k]=v.trim()
+  for(const key of ['father','mother'])if(!parentApplies(key,values.branch))delete values[key]
+ }
 }
 async function run(fn){
  if(busy)return;busy=true

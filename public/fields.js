@@ -9,7 +9,7 @@ const enrollmentFields=[
  ['birth','Date of birth','Ranar haihuwa','date',true],['gender','Gender','Jinsi',[['Female','Mace'],['Male','Namiji'],['Prefer not to say','Ba zan faɗa ba']]],
  ['birthplace','Town of birth','Garin haihuwa','text']],
  [
- ['house','Founding House name or code','Sunan gidan asali ko lambarsa','text',true],
+ ['house','Founding House','Gidan asali','house',true],
  ['branch','Line of descent','Ta ɓangaren wane?', [['Father','Uba'],['Mother','Uwa'],['Both parents','Duka biyun']],true],
  ['father','Father’s full name','Cikakken sunan uba','text',true],['mother','Mother’s full name','Cikakken sunan uwa','text',true],
  ['grandparent','Grandparent on this line','Kaka a wannan ɓangaren','text',true],
@@ -29,10 +29,19 @@ const enrollmentFields=[
  ['sector','Industry or sector','Fanni','text'],['employer','Employer, business or school','Ma’aikata, kasuwanci ko makaranta','text'],
  ['skills','Skills and expertise','Ƙwarewa','textarea'],['career','Career goals or mentoring interests','Burinka na aiki ko sha’awar ba da shawara','textarea']]
 ]
-function enrollmentIssue(data){
+function houseOption(name,i){
+ return name+' · ZSA-H'+String(i+1).padStart(3,'0')
+}
+function parentApplies(key,branch){
+ if(key!=='father'&&key!=='mother')return true
+ return branch==='Both parents'||branch===(key==='father'?'Father':'Mother')
+}
+function enrollmentIssue(data,houseNames){
  if(!data||typeof data!=='object'||Array.isArray(data))return 'first'
  for(const [key,,,type,required] of enrollmentFields.flat()){
+  if(!parentApplies(key,data.branch))continue
   const val=data[key]??''
+  if(key==='house'&&!houseNames?.some((name,i)=>houseOption(name,i)===val))return key
   if(typeof val!=='string'||val.length>(type==='textarea'?400:100)||required&&val.trim().length<2)return key
   if(!val)continue
   if(Array.isArray(type)&&!type.some(x=>x[0]===val))return key

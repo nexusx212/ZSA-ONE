@@ -14,7 +14,7 @@ function frontID(member=primaryMember){
  const dates=member===primaryMember?birthDetails():birthDetails(member.birth||'')
  return '<article class="memberID'+cardTheme(member)+'"><div class="idTop"><img src="emblem192.png" alt=""><div><b>ZSA Demo Association</b><small>'+t('Family identity card','Katin shaidar iyali')+'</small></div></div>'+
  '<div class="idBody"><div class="idPortrait">'+portrait+'</div><div><small>'+t('Member name','Sunan memba')+'</small><h3>'+esc(member.name)+'</h3><small>'+t('Family ID','Lambar mutum')+'</small><b class="memberNumber">'+esc(member.number)+'</b>'+dates+'</div></div>'+
- '<div class="idFacts"><div><small>'+((gold||window.familyProfile)?t('Founding House','Gidan asali'):t('House · Grandfather','Gida · Kaka'))+'</small><b>'+esc(houses[member.house][0])+'</b><small class="houseCode">'+code(member.house)+'</small></div><div><small>'+t('Father','Uba')+'</small><b>'+esc(member.father)+'</b></div><div><small>'+t('Generation','Zamani')+'</small><b>'+esc(member.generation)+'</b></div></div>'+
+ '<div class="idFacts"><div><small>'+((gold||window.familyProfile)?t('Founding House','Gidan asali'):t('House · Grandfather','Gida · Kaka'))+'</small><b>'+esc(houses[member.house][0])+'</b><small class="houseCode">'+code(member.house)+'</small></div><div><small>'+(member.mother?t('Mother','Uwa'):t('Father','Uba'))+'</small><b>'+esc(member.mother||member.father||'—')+'</b></div><div><small>'+t('Generation','Zamani')+'</small><b>'+esc(member.generation)+'</b></div></div>'+
  '<div class="idBase"><strong>ZSA One</strong><span>'+t('Sample ID · Unverified','Misalin kati · Ba a tabbatar ba')+'</span></div></article>'
 }
 function showID(){

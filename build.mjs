@@ -11,4 +11,4 @@ for(let file of fs.readdirSync('public')){
 fs.mkdirSync('dist/server',{recursive:true})
 fs.mkdirSync('dist/.openai',{recursive:true})
 if (fs.existsSync('.openai/hosting.json')) fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
-fs.writeFileSync('dist/server/index.js',fs.readFileSync('public/countries.js','utf8')+'\nconst assets='+JSON.stringify(assets)+';\n'+fs.readFileSync('public/fields.js','utf8')+'\n'+fs.readFileSync('worker/access.js','utf8')+'\n'+fs.readFileSync('worker/index.js','utf8'))
+fs.writeFileSync('dist/server/index.js',fs.readFileSync('public/countries.js','utf8')+'\nconst assets='+JSON.stringify(assets)+';\n'+fs.readFileSync('public/fields.js','utf8')+'\n'+fs.readFileSync('public/houses.js','utf8')+'\n'+fs.readFileSync('worker/access.js','utf8')+'\n'+fs.readFileSync('worker/index.js','utf8'))

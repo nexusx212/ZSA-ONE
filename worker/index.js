@@ -64,7 +64,7 @@ export default {async fetch(request,env){
    if(path==='/member-placeholder.svg'||path.endsWith('.pdf'))return fail(403)
    if(path==='/member.js'){
      const p=JSON.parse(row.details)
-     const member={name:[p.first,p.middle,p.last].filter(Boolean).join(' '),father:p.father,house:row.house-1,generation:row.generation,number:'ZSA-'+String(100000+row.id).padStart(6,'0'),birth:p.birth}
+     const member={name:[p.first,p.middle,p.last].filter(Boolean).join(' '),...(p.branch==='Mother'?{mother:p.mother}:{father:p.father}),house:row.house-1,generation:row.generation,number:'ZSA-'+String(100000+row.id).padStart(6,'0'),birth:p.birth}
      return new Response('window.familyProfile='+JSON.stringify(member)+';window.memberBirth=window.familyProfile.birth',{headers:{'Content-Type':'application/javascript','Cache-Control':'private, no-store'}})
    }
   }
