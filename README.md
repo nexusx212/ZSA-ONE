@@ -24,3 +24,9 @@ The tests build the Worker, generate sample statements, and exercise membership,
 - Invite members through the host, then verify each applicant's family connection independently before approval. Keep House records confidential. Never commit real member information, images, House registers or secrets to this repository.
 
 This public snapshot uses 61 numbered demo Houses, a fictional family, and original placeholder graphics. Live applications, chats, personal ID data and hosting credentials are excluded. Bank features simulate transactions and loans. Device-local drafts can remain after sign-out. GitHub changes do not deploy automatically.
+
+## House trees
+
+Signup asks for a founding House, family line and relatives. The reviewer checks the House and assigns a generation. Approved applicants appear in that House on the next tree load. The reviewer can then link approved parents in the same House one generation above, including parents who joined later. Names alone never merge records. Suspending a member removes that record from the tree on refresh.
+
+The member-only tree shows the member's name, generation and family links. Names supplied for unlinked relatives are shared only with permission. Contact information, birth dates, references, employment details and verification notes stay out of the tree. Administrator signup previews and local affiliation drafts do not create members.

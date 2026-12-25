@@ -75,7 +75,7 @@ function signup(){
  const preview=account.admin
  pageForm('<progress max="5" value="'+(step+1)+'"></progress><small>'+l('Sign up','Rajista')+' · '+(step+1)+' / 5'+(preview?l(' · Admin preview',' · Gwajin mai gudanarwa'):'')+'</small><h2>'+l(...enrollmentSteps[step])+'</h2><p>'+tips()[step]+'</p><form id="apply">'+
  (step<4?'<small>'+l('* Required','* Dole ne a cika')+'</small>'+(step===2?'<p>'+escapeText(account.email)+'</p>':'')+'<div class="fieldset">'+enrollmentFields[step].map(signupField).join('')+'</div>':
- summary(values,true)+'<p>'+l('The association administrator will check your family link with House representatives and elders. This application is stored for membership review. Your contact and work details are not posted to the directory.','Mai gudanarwa zai tabbatar da dangantaka tare da wakilan gida da dattawa. Ana ajiye bayanan don tantancewa. Ba za a wallafa bayanan aiki ko tuntuɓa a kundin iyali ba.')+'</p>'+checkBox('consent',l('I confirm these details are accurate and consent to storage and family verification.','Na tabbatar bayanan gaskiya ne kuma na amince a adana su don tantancewa.')))+message()+actions(button('prev',step?l('Back','Baya'):l('Cancel','Soke'),'soft')+'<button class="primary">'+(step<4?l('Continue','Ci gaba'):preview?l('Finish preview','Gama gwaji'):l('Submit for review','Aika don tantancewa'))+'</button>')+'</form>')
+ summary(values,true)+treePreview(values)+'<p>'+l('After approval, members can see your name, House, generation and family connections in the tree.','Bayan amincewa, membobi za su ga sunanka, gidanka, zamaninka da dangantakarka a bishiyar zuri’a.')+'</p><label class="accept"><input type="checkbox" name="shareTree">'+l('I have permission to show the names of my parents and grandparent to members.','An ba ni izinin nuna sunayen iyayena da kakana ga membobi.')+'</label><p>'+l('The association administrator will check your family link with House representatives and elders. This application is stored for membership review. Your contact and work details are not posted to the directory.','Mai gudanarwa zai tabbatar da dangantaka tare da wakilan gida da dattawa. Ana ajiye bayanan don tantancewa. Ba za a wallafa bayanan aiki ko tuntuɓa a kundin iyali ba.')+'</p>'+checkBox('consent',l('I confirm these details are accurate and consent to storage and family verification.','Na tabbatar bayanan gaskiya ne kuma na amince a adana su don tantancewa.')))+message()+actions(button('prev',step?l('Back','Baya'):l('Cancel','Soke'),'soft')+'<button class="primary">'+(step<4?l('Continue','Ci gaba'):preview?l('Finish preview','Gama gwaji'):l('Submit for review','Aika don tantancewa'))+'</button>')+'</form>')
  const form=document.querySelector('#apply')
  if(step===1){
   form.elements.branch.onchange=()=>{
@@ -100,7 +100,7 @@ function signup(){
  }
  if(step<4){step++;signup();return}
  if(preview){values={};welcome();return}
- await run(async()=>{await call('access',{profile:values,consent:form.elements.consent.checked,revision:account.revision});values={};history.replaceState(null,"","/");await load(true)})
+ await run(async()=>{await call('access',{profile:values,treeConsent:form.elements.shareTree.checked,consent:form.elements.consent.checked,revision:account.revision});values={};history.replaceState(null,"","/");await load(true)})
  }
 }
 function capture(){
@@ -116,6 +116,35 @@ async function run(fn){
  try{await fn()}catch(err){warn(err.message==='409'?l('The record changed. Reload before continuing.','An canja bayanai. Sake buɗe shafin.'):l('Could not complete this request. Check the details and connection, then try again.','An kasa kammalawa. Duba bayanan da intanet sannan a sake gwadawa.'))}
  finally{busy=false;root.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
+function treePreview(p){
+ const line=(label,name)=>'<div><small>'+label+'</small><b>'+escapeText(name)+'</b></div>'
+ return '<section class="treePreview"><h3>'+l('Your House tree','Bishiyar gidanka')+'</h3>'+
+ line(l('House','Gida'),p.house)+
+ (p.grandparent?line(l('Grandparent','Kaka'),p.grandparent):'')+
+ ['father','mother'].filter(k=>parentApplies(k,p.branch)&&p[k]).map(k=>line(k==='father'?l('Father','Uba'):l('Mother','Uwa'),p[k])).join('')+
+ line(l('You','Kai'),[p.first,p.middle,p.last].filter(Boolean).join(' '))+'</section>'
+}
+function reviewHouse(p){
+ const names=account.houseNames||[]
+ const options=names.map((name,i)=>{
+  const label=houseOption(name,i)
+  return '<option value="'+(i+1)+'" '+(p.house===label?'selected':'')+'>'+escapeText(label)+'</option>'
+ })
+ return '<label>'+l('Confirm founding House','Tabbatar da gidan asali')+'<select name="house" required><option value="">'+l('Select…','Zaɓi…')+'</option>'+options.join('')+'</select></label>'
+}
+function parentEditor(item){
+ const candidates=queue.filter(q=>q.state==='approved'&&q.house===item.house&&q.generation===item.generation-1)
+ const p=item.profile
+ const info='<p>'+escapeText(account.houseNames[item.house-1])+' · G'+item.generation+'</p>'
+ if(!candidates.length&&!Object.keys(p.links||{}).length)return info
+ return info+'<div class="treePreview"><h3>'+l('Link approved parents','Haɗa iyayen da aka tantance')+'</h3><small>'+l('Choose only verified matches. Leave unregistered relatives unlinked.','Zaɓi waɗanda aka tabbatar kawai. Kada a haɗa wanda bai yi rajista ba.')+'</small>'+
+ ['father','mother'].filter(k=>parentApplies(k,p.branch)).map(k=>{
+  const options=candidates.map(c=>'<option value="'+c.id+'" '+(p.links?.[k]===c.id?'selected':'')+'>'+escapeText([c.profile.first,c.profile.middle,c.profile.last].filter(Boolean).join(' '))+' · #'+c.id+'</option>')
+  return '<label>'+(k==='father'?l('Father','Uba'):l('Mother','Uwa'))+' · '+escapeText(p[k])+'<select name="'+k+'"><option value="">'+l('No account linked','Babu asusun da aka haɗa')+'</option>'+options.join('')+'</select></label>'
+ }).join('')+checkBox('checked',l('I verified these family connections.','Na tabbatar da wannan dangantaka.'))+
+ '<button class="soft" value="links">'+l('Save tree links','Ajiye haɗin zuri’a')+'</button></div>'
+}
+
 function reviewPage(){
  view='reviews'
  pageForm('<h2>'+l('Membership review','Tantance membobi')+'</h2><p>'+l('Confirm each relationship independently through a known representative and an elder. Record their confirmation before granting access.','Tuntuɓi sanannen wakili da dattijo don tabbatar da dangantaka kafin ba da izini.')+'</p>'+message()+
@@ -124,14 +153,21 @@ function reviewPage(){
  return '<details><summary>'+escapeText(p.first+' '+p.last)+' · #'+item.id+'<small>'+escapeText(item.email)+' · '+escapeText(item.state)+'</small></summary>'+
  (item.matches?'<p class="warn">'+l('Possible duplicate. Check existing records first.','Akwai yiwuwar maimaitawa. Duba bayanai tukuna.')+'</p>':'')+
  summary(p)+'<form class="decision" data-index="'+i+'">'+
- (active?'':'<div class="fieldset"><label>'+l('Confirmed House number (1–61)','Lambar gidan da aka tabbatar (1–61)')+'<input type="number" min="1" max="61" name="house" required></label><label>'+l('Generation (2–20)','Zamani (2–20)')+'<input type="number" min="2" max="20" name="generation" required></label></div><label>'+l('Private verification record','Bayanin tabbatarwa na sirri')+'<textarea name="evidence" required minlength="8" maxlength="400"></textarea></label>'+checkBox('checked',l('I confirmed the House, lineage and identity independently and checked for duplicates.','Na tabbatar da gida, zuri’a da mutum ta wata hanya kuma na duba maimaitawa.')))+
+ (active?parentEditor(item):'<div class="fieldset">'+reviewHouse(p)+'<label>'+l('Generation (2–20)','Zamani (2–20)')+'<input type="number" min="2" max="20" name="generation" required></label></div><label>'+l('Private verification record','Bayanin tabbatarwa na sirri')+'<textarea name="evidence" required minlength="8" maxlength="400"></textarea></label>'+checkBox('checked',l('I confirmed the House, lineage and identity independently and checked for duplicates.','Na tabbatar da gida, zuri’a da mutum ta wata hanya kuma na duba maimaitawa.')))+
  '<label>'+l('Message to applicant','Saƙo ga mai nema')+'<input name="note" maxlength="400"></label>'+actions((active?'':'<button class="primary" value="approved">'+l('Approve','Amince')+'</button>')+'<button class="soft" formnovalidate value="'+(active?'suspended':'changes')+'">'+(active?l('Suspend access','Dakatar da shiga'):l('Request corrections','Nemi gyara'))+'</button>')+'<p role="alert"></p></form></details>'
  }).join(''):'<p>'+l('No applications yet.','Babu buƙatu tukuna.')+'</p>')+button('home',l('Back to login','Koma shafin shiga')))
  document.querySelectorAll('.decision').forEach(f=>f.onsubmit=ev=>{
  ev.preventDefault()
  const item=queue[Number(f.dataset.index)],state=ev.submitter.value,fields=Object.fromEntries(new FormData(f))
+ if(state==='links'){
+  const links={}
+  for(const key of ['father','mother'])if(fields[key])links[key]=Number(fields[key])
+  if(links.father&&links.father===links.mother){f.querySelector('[role=alert]').textContent=l('Select different parent accounts.','Zaɓi asusu daban ga kowane mahaifi.');return}
+  return run(async()=>{await call('reviews',{state,id:item.id,revision:item.revision,links,checked:fields.checked==='on'});queue=await call('reviews');reviewPage();warn(l('Family links saved.','An ajiye haɗin zuri’a.'))})
+ }
+ if(state==='approved'&&account.houseNames.some((n,i)=>houseOption(n,i)===item.profile.house)&&houseOption(account.houseNames[fields.house-1],fields.house-1)!==item.profile.house){f.querySelector('[role=alert]').textContent=l('Request a correction if the selected House is wrong.','Nemi gyara idan ba a zaɓi gidan da ya dace ba.');return}
  if(state!=='approved'&&fields.note.trim().length<5){f.querySelector('[role=alert]').textContent=l('Enter a reason for the applicant.','Bayyana dalili ga mai nema.');return}
- run(async()=>{await call('reviews',{id:item.id,revision:item.revision,state,note:fields.note,house:Number(fields.house),generation:Number(fields.generation),checked:fields.checked==='on',evidence:fields.evidence});queue=await call('reviews');reviewPage()})
+ run(async()=>{await call('reviews',{id:item.id,revision:item.revision,state,note:fields.note,house:Number(fields.house),generation:Number(fields.generation),checked:fields.checked==='on',evidence:fields.evidence});queue=await call('reviews');reviewPage();if(state==='approved')document.getElementById('problem').innerHTML=button('openHouse'+Number(fields.house),l('Approved · Open House tree','An amince · Buɗe bishiyar gida'),'soft')})
  })
 }
 function profile(){view='profile';pageForm('<h2>'+l('My application','Buƙatata')+'</h2>'+summary(account.profile)+button('home',l('Return','Komawa'),'primary'))}
@@ -149,6 +185,10 @@ root.onclick=e=>{
  if(account.state==='new')warn(l('Select Sign up to apply for family access.','Zaɓi Yi rajista don neman shiga.'))
  else warn(l('Status checked.','An duba matsayi.'))
  })
+ if(a.startsWith('openHouse')&&account.admin){
+  history.replaceState(null,'','/#house-'+Number(a.slice(9)))
+  return enterPlatform()
+ }
  if(a==='reviews')return run(async()=>{queue=await call('reviews');reviewPage()})
  if(a==='profile')return profile()
  if(a==='signup'){values={...account.profile};step=0;return signup()}

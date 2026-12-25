@@ -1,4 +1,4 @@
-const appCache='zsa-one-23'
+const appCache='zsa-one-24'
 const safeAssets=['/emblem512.png','/emblem192.png','/emblem64.png','/pattern.svg','/demo-gate.jpg','/main.css','/access.css','/access.js','/fields.js','/app.webmanifest']
 self.oninstall=e=>e.waitUntil(self.skipWaiting())
 self.onactivate=e=>e.waitUntil((async()=>{

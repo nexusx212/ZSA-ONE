@@ -124,3 +124,28 @@ dialog:has(.memberID) .wrap button{margin:0}
 @media(max-width:1150px){.exitButton span{display:none}.exitButton{padding:0}.bar .actions{gap:8px}.bar nav{gap:16px}}
 @media(max-width:760px){.bar nav{gap:0}}
 @media(max-width:360px){.bar .actions{gap:4px}.bar .brand{font-size:19px}.bar .brand img{width:34px;height:34px;margin-right:6px}}
+
+.myHouse{margin:15px 0 6px;height:auto;padding:10px 16px}
+.treeHead{position:relative;isolation:isolate;text-align:center;padding:26px 16px;background:linear-gradient(120deg,#033e35,#0a6656);color:white;border-radius:20px;overflow:hidden}
+.treeHead:before{content:"";position:absolute;inset:0;background:url(pattern.svg);opacity:.1;z-index:-1}
+.treeHead small,.treeHead span{color:#ffdd96;font-size:14px;letter-spacing:.6px}
+.treeHead h1{font:normal clamp(27px,4vw,42px) Georgia,serif;margin:8px 0}
+#houseBranch{margin:20px auto}
+.branchTools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.branchTools strong{margin-right:auto;color:#07473c}
+.emptyHouse{text-align:center;padding:28px 16px}
+.emptyHouse .symbol{color:#096556;width:36px;height:36px}
+.emptyHouse p,.houseNotes p{margin:10px 0 16px;color:#546f65}
+.kinLevel{border-left:2px solid #cbac67;padding:20px 0 8px 22px;margin-left:8px}
+.kinLevel h2{position:relative;color:#0b5849;font-size:18px;margin-bottom:12px}
+.kinLevel h2:before{content:"";position:absolute;left:-29px;top:7px;width:12px;height:12px;border-radius:50%;background:#b08226;box-shadow:0 0 0 4px #f5edda}
+.kinGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.kinCard{background:white;border:1px solid #d8e7df;border-radius:17px;padding:16px 20px;overflow-wrap:anywhere}
+.kinCard:focus{outline:3px solid #ad7a15;outline-offset:2px}
+.kinCard h3{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:18px;color:#094e42;margin:0 0 10px}
+.kinCard.myNode{background:#fff9ea;border-color:#d8b25e}
+.kinLine{display:grid;grid-template-columns:minmax(80px,30%) minmax(0,1fr);gap:0 8px;align-items:center;border-top:1px solid #e6eee8;padding:7px 0;font-size:15px}
+.kinLink{grid-column:2;justify-content:flex-start;min-height:36px;text-align:left;color:#076655;text-decoration:underline;text-underline-offset:3px}
+.houseNotes summary{font-weight:600;cursor:pointer;padding:10px 0;color:#165a4d}
+.houseNotes button{margin:14px 0}
+@media(max-width:500px){.kinCard{padding:13px}.kinLine{display:block}.kinLink{display:block;width:100%}.kinLevel{padding-left:16px}.kinLevel h2:before{left:-23px}}

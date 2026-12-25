@@ -69,6 +69,7 @@ export default {async fetch(request,env){
    }
   }
  }
+ if(path==='/api/tree')return await readTree(request,env.DB,url,user)
  }catch{return fail(503)}
  if(url.pathname==='/api/chat'){
  try{return await chat(request,url,env.DB)}catch{return fail(503)}

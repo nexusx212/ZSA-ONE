@@ -32,6 +32,11 @@ for(ha of [true,false]){
   if(step<4)for(let [k] of enrollmentFields[step])assert(root.innerHTML.includes('name="'+k+'"'))
   else assert(root.innerHTML.includes('&lt;test&gt;')&&root.innerHTML.includes('name="consent"'))
  }
+ assert(root.innerHTML.includes('name="shareTree"'))
+ assert(reviewHouse(values).includes('value="6" selected'))
+ queue=[{id:1,state:'approved',profile:values,house:6,generation:3},{id:2,state:'approved',profile:values,house:6,generation:2},{id:3,state:'approved',profile:values,house:61,generation:2}]
+ const parentHTML=parentEditor(queue[0])
+ assert(parentHTML.includes('value="2"')&&!parentHTML.includes('value="3"'))
  queue=[{state:'pending',profile:values,matches:1}]
  reviewPage();assert(root.innerHTML.includes('name="checked"'))
  account={state:'pending',profile:values}

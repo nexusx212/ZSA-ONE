@@ -47,3 +47,9 @@ body{background:#f1f5f2}
 #parents:empty{display:none}
 #parents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));column-gap:18px}
 #apply select[name=house]{width:100%;text-overflow:ellipsis}
+
+.treePreview{background:#f1f8f4;border-radius:16px;padding:16px 20px;margin:18px 0;overflow-wrap:anywhere}
+.treePreview h3{margin:0 0 10px;color:#07473c}
+.treePreview>div{position:relative;padding:5px 0 8px 20px;border-left:2px solid #d2ae64;margin-left:6px}
+.treePreview>div:before{content:"";position:absolute;left:-6px;top:14px;width:10px;height:10px;background:#0c6955;border-radius:50%}
+.treePreview small{display:block}.treePreview select{max-width:100%}

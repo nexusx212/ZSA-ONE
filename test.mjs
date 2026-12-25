@@ -79,3 +79,49 @@ await route('api/reviews','owner',{id:1,state:'suspended',revision:4,note:'Test 
 await route('api/chat','one',null,403)
 await route('houses.js','one',null,403)
 console.log('Membership checks passed')
+
+await route('api/tree',null,null,401)
+await route('api/tree?house=6','one',null,403)
+await route('api/tree?house=62','owner',null,400)
+await route('api/tree?house=6','owner',{},405)
+const tree=async n=>(await (await route('api/tree?house='+n,'two')).json()).members
+const counts=async ()=>(await (await route('api/tree','owner')).json()).counts
+assert.equal((await counts())[6],2)
+assert.equal((await tree(6)).filter(m=>m.mine).length,1)
+assert.deepEqual(await tree(61),[])
+assert(!(await tree(6)).some(m=>m.father||m.mother))
+async function enroll(user,house,generation,share=true){
+ const record={...profile,first:user,house:names[house-1]+' · ZSA-H'+String(house).padStart(3,'0'),branch:'Both parents',links:{father:1},phone:'+2340000000000'}
+ await route('api/access',user,{profile:record,consent:true,treeConsent:share})
+ const {caseId:id}=await (await route('api/access',user)).json()
+ await route('api/tree',user,null,403)
+ assert(!(await tree(house)).some(m=>m.id===id))
+ const decision={id,revision:1,state:'approved',house,generation,evidence:'Checked with test elder',checked:true}
+ await route('api/reviews','owner',{...decision,house:1},422)
+ await route('api/reviews','owner',decision)
+ return id
+}
+const existing=await tree(6)
+const dad=existing.find(m=>m.mine).id,mom=existing.find(m=>!m.mine).id
+const child=await enroll('Child',6,4)
+const other=await enroll('Other',61,3)
+const before=(await tree(6)).find(m=>m.id===child)
+assert.deepEqual(before.father,{name:'Test Parent'})
+assert.deepEqual(before.mother,{name:'Test Mother'})
+assert.equal(before.grandparent,'Example Elder')
+assert(!/email|Example ElderX|Another Relative|234000|Engineer|1999|fingerprint|account|evidence|Other Member/.test(JSON.stringify(await tree(6))))
+const req={id:child,state:'links',revision:2,links:{father:dad,mother:mom},checked:true}
+await route('api/reviews','two',req,403)
+for(const links of [{father:1},{father:other},{father:child},{father:dad,mother:dad},{father:999},{other:3}])await route('api/reviews','owner',{...req,links},422)
+await route('api/reviews','owner',req)
+await route('api/reviews','owner',req,409)
+const linked=(await tree(6)).find(m=>m.id===child)
+assert.deepEqual(linked.father,{id:dad})
+assert.deepEqual(linked.mother,{id:mom})
+assert.equal((await counts())[61],1)
+await route('api/reviews','owner',{id:mom,state:'suspended',revision:4,note:'Test suspension'})
+const after=await tree(6)
+assert.equal(after.length,2)
+assert(!after.find(m=>m.id===child).mother)
+assert(!after.some(m=>m.id===mom))
+console.log('House tree privacy, approval, parent links and suspension passed')

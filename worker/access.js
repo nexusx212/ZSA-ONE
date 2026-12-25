@@ -29,6 +29,7 @@ async function access(req,db,user,email,admin,path){
   const issue=enrollmentIssue(body.profile,houseNames)
   if(issue)return json({issue},422)
   const p=Object.fromEntries(enrollmentFields.flat().filter(([key])=>parentApplies(key,body.profile.branch)).map(([key])=>[key,(body.profile[key]||'').trim()]))
+  p.treeConsent=body.treeConsent===true
   const fingerprint=await digest([p.first,p.last,p.birth].join('').toLowerCase().replace(/[^\p{L}0-9]/gu,''))
   const details=JSON.stringify(p)
   const result=await db.prepare(`INSERT INTO membership(account,email,state,details,fingerprint,revision,updated)
@@ -37,11 +38,64 @@ async function access(req,db,user,email,admin,path){
  }
  if(!admin)return fail(403)
  const {id,revision,state,house,generation}=body
- if(!Number.isSafeInteger(id)||!Number.isSafeInteger(revision)||!['approved','changes','suspended'].includes(state))return fail(400)
+ if(!Number.isSafeInteger(id)||!Number.isSafeInteger(revision))return fail(400)
+ if(state==='links')return connectParents(db,body,user)
+ if(!['approved','changes','suspended'].includes(state))return fail(400)
  const note=String(body.note||'').trim().slice(0,400),evidence=String(body.evidence||'').trim().slice(0,400)
  const approve=state==='approved'
  if(approve&&(body.checked!==true||evidence.length<8||!Number.isInteger(house)||house<1||house>61||!Number.isInteger(generation)||generation<2||generation>20))return fail(422)
  if(!approve&&note.length<5)return fail(422)
+ if(approve){
+  const current=await db.prepare('SELECT details FROM membership WHERE id=? AND revision=?').bind(id,revision).first()
+  if(!current)return fail(409)
+  const selected=JSON.parse(current.details).house
+  const index=houseNames.findIndex((name,i)=>houseOption(name,i)===selected)
+  if(index>=0&&index+1!==house)return fail(422)
+ }
  const res=await db.prepare(`UPDATE membership SET state=?,revision=revision+1,updated=?,note=?,reviewed_by=?,house=?,generation=?,evidence=? WHERE id=? AND revision=? AND account<>? AND state IN (?,?)`).bind(state,now,note,user,approve?house:null,approve?generation:null,evidence,id,revision,user,state==='suspended'?'approved':'pending',state==='suspended'?'approved':'suspended').run()
+ return res.meta.changes?json({ok:true}):fail(409)
+}
+
+// Every view reads the reviewed membership rows. Nothing is copied into a public asset.
+async function readTree(request,db,url,user){
+ if(request.method!=='GET')return fail(405)
+ const number=url.searchParams.get('house')
+ if(number===null){
+  const rows=await db.prepare("SELECT house,count(*) AS total FROM membership WHERE state='approved' GROUP BY house").all()
+  return json({counts:Object.fromEntries(rows.results.map(r=>[r.house,r.total]))})
+ }
+ if(!/^[1-9]\d?$/.test(number)||Number(number)>houseNames.length)return fail(400)
+ const {results}=await db.prepare("SELECT id,details,generation,account=? AS mine FROM membership WHERE state='approved' AND house=? ORDER BY generation,id").bind(user,Number(number)).all()
+ const generations=new Map(results.map(r=>[r.id,r.generation]))
+ const members=results.map(({id,generation,mine,details})=>{
+  const p=JSON.parse(details)
+  const member={id,generation,mine:!!mine,name:[p.first,p.middle,p.last].filter(Boolean).join(' '),branch:p.branch}
+  for(const side of ['father','mother']){
+   if(!parentApplies(side,p.branch))continue
+   const parent=p.links?.[side]
+   if(parent&&generations.get(parent)===generation-1)member[side]={id:parent}
+   else if(!parent&&p.treeConsent===true&&p[side])member[side]={name:p[side]}
+  }
+  if(p.treeConsent===true&&p.grandparent)member.grandparent=p.grandparent
+  return member
+ })
+ return json({members})
+}
+
+// Only a reviewer can join two real accounts. Names alone are not unique.
+async function connectParents(db,body,user){
+ const {id,revision,links}=body
+ if(!links||typeof links!=='object'||Array.isArray(links)||body.checked!==true)return fail(422)
+ const child=await db.prepare("SELECT generation,house,details FROM membership WHERE id=? AND revision=? AND state='approved' AND account<>?").bind(id,revision,user).first()
+ if(!child)return fail(409)
+ const p=JSON.parse(child.details),seen=new Set()
+ for(const [side,parent] of Object.entries(links)){
+  if(!['father','mother'].includes(side)||!parentApplies(side,p.branch)||!Number.isSafeInteger(parent)||seen.has(parent))return fail(422)
+  const valid=await db.prepare("SELECT id FROM membership WHERE id=? AND state='approved' AND house=? AND generation=?").bind(parent,child.house,child.generation-1).first()
+  if(!valid)return fail(422)
+  seen.add(parent)
+ }
+ p.links=links
+ const res=await db.prepare("UPDATE membership SET details=?,revision=revision+1,updated=?,reviewed_by=? WHERE id=? AND revision=? AND state='approved'").bind(JSON.stringify(p),Date.now(),user,id,revision).run()
  return res.meta.changes?json({ok:true}):fail(409)
 }

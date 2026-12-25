@@ -1,9 +1,16 @@
 const fs=require('fs'),assert=require('assert'),vm=require('vm')
 let els={},el=x=>els[x]??={classList:{remove(){},add(){},toggle(){}},value:'',close(){},showModal(){},querySelector:el,focus(){}}
 let ctx={document:{querySelector:el,addEventListener(){},documentElement:{},body:el('body')},window:{addEventListener(){}},location:{hash:'#diaspora'},navigator:{},localStorage:{getItem(){},setItem(){}},assert,clearInterval,setInterval:()=>{},scrollTo(){},crypto,AbortSignal,fetch:async()=>({ok:true,json:async()=>({rooms:['GB','AE'],items:[{mine:1,id:1,sent:1,content:'<test>'}]})})}
-vm.runInNewContext(['houses','bank','loans','icons','hubs','countries','chat','member','identity','app'].map(f=>fs.readFileSync('public/'+f+'.js','utf8')).join('\n')+`
+vm.runInNewContext(['houses','bank','loans','icons','hubs','countries','chat','member','identity','tree','app'].map(f=>fs.readFileSync('public/'+f+'.js','utf8')).join('\n')+`
 ;(async()=>{for(let ha of [true,false]){
 d.ha=ha;render()
+assert(housePage(60).includes('ZSA-H061'))
+assert(renderBranch([]).includes(t('No approved members yet','Ba a tantance kowa ba tukuna')))
+const branch=renderBranch([{id:21,name:'Member A',generation:3,branch:'Father'},{id:24,name:'<test>',mine:true,generation:4,branch:'Both parents',father:{id:21},mother:{name:'<name>'}}])
+assert(branch.includes('relative:21')&&branch.includes('relative:24')&&branch.includes('&lt;test&gt;')&&branch.includes('&lt;name&gt;'))
+assert(branch.includes(t('Mother','Uwa'))&&branch.includes(t('Children','’Ya’ya')))
+act('house5');assert.equal(location.hash,'house-6')
+location.hash='#diaspora'
 assert($('header').innerHTML.includes('aria-label="'+t('Sign out','Fita')+'"'))
 assert(account().includes('data-a="exitPortal"'))
 act('exitPortal')
