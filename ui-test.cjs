@@ -9,6 +9,7 @@ assert(renderBranch([]).includes(t('No approved members yet','Ba a tantance kowa
 const branch=renderBranch([{id:21,name:'Member A',generation:3,branch:'Father'},{id:24,name:'<test>',mine:true,generation:4,branch:'Both parents',father:{id:21},mother:{name:'<name>'}}])
 assert(branch.includes('relative:21')&&branch.includes('relative:24')&&branch.includes('&lt;test&gt;')&&branch.includes('&lt;name&gt;'))
 assert(branch.includes(t('Mother','Uwa'))&&branch.includes(t('Children','’Ya’ya')))
+for(const screen of [account(),branch,renderBranch([])])assert(!screen.includes('reviewAccounts')&&!screen.includes(t('Review applications','Tantance buƙatu')))
 act('house5');assert.equal(location.hash,'house-6')
 location.hash='#diaspora'
 assert($('header').innerHTML.includes('aria-label="'+t('Sign out','Fita')+'"'))

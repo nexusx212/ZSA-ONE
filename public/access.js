@@ -28,7 +28,7 @@ function welcome(){
  (apply?button('signup',l('Sign up','Yi rajista'),'soft wide'):account.profile&&account.state!=='changes'?button('profile',l('View my details','Duba bayanaina'),'soft wide'):'')+
  message()+
  '<details class="googleHelp"><summary>'+l('Google sign-in via ChatGPT','Shiga da Google ta ChatGPT')+'</summary><p>'+l('Sign out here, then choose “Continue with Google” on the ChatGPT sign-in screen. Use the account linked to your invitation.','Fita daga nan, sannan zaɓi “Continue with Google” a shafin shiga na ChatGPT. Yi amfani da asusun da aka gayyata.')+'</p><a href="/signout-with-chatgpt?return_to=%2F" target="_top">'+l('Sign out and switch accounts','Fita don sauya asusu')+' ↗</a></details>'+
- (account.admin?button('reviews',l('Review applications','Tantance buƙatu'),'link wide'):'')+'</section></div>'
+ '</section></div>'
 }
 function enterPlatform(){
  try{sessionStorage.setItem('zsaEntry',String(Date.now()+60000))}catch{}
@@ -189,7 +189,6 @@ root.onclick=e=>{
   history.replaceState(null,'','/#house-'+Number(a.slice(9)))
   return enterPlatform()
  }
- if(a==='reviews')return run(async()=>{queue=await call('reviews');reviewPage()})
  if(a==='profile')return profile()
  if(a==='signup'){values={...account.profile};step=0;return signup()}
  if(a.startsWith('edit')){step=Number(a.slice(4));return signup()}

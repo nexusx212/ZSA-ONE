@@ -33,10 +33,9 @@ function renderBranch(members){
    (m.grandparent?'<div class="kinLine"><small>'+t('Grandparent','Kaka')+'</small>'+esc(m.grandparent)+'</div>':'')+
    parents+(descendants.length?'<div class="kinLine"><small>'+t('Children','’Ya’ya')+'</small>'+descendants.map(jump).join('')+'</div>':'')+'</article>'
  }
- const manage=window.zsaOwner?btn('reviewAccounts',t('Review applications','Tantance buƙatu'),'soft'):''
- if(!members.length)return '<div class="emptyHouse">'+icon('tree')+'<h2>'+t('No approved members yet','Ba a tantance kowa ba tukuna')+'</h2><p>'+t('New members appear here once their House and generation are confirmed.','Sabbin membobi za su bayyana idan an tabbatar da gidansu da zamaninsu.')+'</p>'+manage+'</div>'
+ if(!members.length)return '<div class="emptyHouse">'+icon('tree')+'<h2>'+t('No approved members yet','Ba a tantance kowa ba tukuna')+'</h2><p>'+t('New members appear here once their House and generation are confirmed.','Sabbin membobi za su bayyana idan an tabbatar da gidansu da zamaninsu.')+'</p></div>'
  const mine=members.find(m=>m.mine)
- return '<div class="branchTools"><strong>'+t('Approved members','Membobin da aka tantance')+' · '+members.length+'</strong>'+(mine?btn('relative:'+mine.id,t('Find me','Nemo ni'),'link'):'')+manage+'</div>'+
+ return '<div class="branchTools"><strong>'+t('Approved members','Membobin da aka tantance')+' · '+members.length+'</strong>'+(mine?btn('relative:'+mine.id,t('Find me','Nemo ni'),'link'):'')+'</div>'+
  '<small>'+t('Select a linked name to follow a verified relationship. Plain names come from signup.','Zaɓi sunan da ke da mahaɗi don duba dangantaka da aka tabbatar. Sauran sunaye daga rajista suke.')+'</small>'+
  [...levels.keys()].sort((a,b)=>a-b).map(g=>'<section class="kinLevel"><h2>'+t('Generation','Zamani')+' '+g+'</h2><div class="kinGrid">'+levels.get(g).map(card).join('')+'</div></section>').join('')
 }

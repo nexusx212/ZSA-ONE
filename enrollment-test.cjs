@@ -5,6 +5,8 @@ const ctx={assert,parentsBox,document:{getElementById:id=>id==='parents'?parents
 const s=fs.readFileSync('public/fields.js','utf8')+'\n'+fs.readFileSync('public/access.js','utf8').replace('load().finally(finishLaunch)','')
 vm.runInNewContext(s+`
 for(ha of [true,false]){
+ account={state:'approved',admin:true,email:'admin@example.com'}
+ welcome();assert(!root.innerHTML.includes('data-go="reviews"'));assert(root.innerHTML.includes('data-go="login"'))
  account={state:'new',email:'test@example.com',houseNames:Array.from({length:61},(_,i)=>'House '+(i+1))}
  welcome();assert(root.innerHTML.includes('data-go="signup"'));assert(root.innerHTML.includes('data-go="login"'))
  values={first:'Amina',last:'Example',birth:'1998-12-20',house:'House 6 · ZSA-H006',branch:'Both parents',father:'Parent A',mother:'Parent B',grandparent:'Example',relative:'Grandma',relation:'Grandmother',country:'Nigeria',city:'Kano',language:'Hausa',status:'Student',profession:'Accounting',career:'<test>'}
