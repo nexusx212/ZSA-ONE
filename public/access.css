@@ -1,0 +1,45 @@
+body{background:#f1f5f2}
+#gate{width:100%;padding:clamp(18px,4vw,60px);min-height:100dvh;display:grid;place-items:center}
+.gateShell{width:min(1050px,100%);display:grid;grid-template-columns:41% 59%;border-radius:28px;overflow:hidden;background:white;box-shadow:0 18px 65px #0a3e3118;border:1px solid #dce7df}
+.gateBrand{position:relative;isolation:isolate;background:#043e35;color:white;padding:48px 35px;text-align:center;min-height:620px}
+.gateBrand:before,.gateBrand:after{content:"";position:absolute;inset:0;z-index:-1;background:url(pattern.svg);opacity:.14}
+.gateBrand:after{top:48%;opacity:1;background:linear-gradient(#043e35 1%,#043e3544 38%,#012e295e),url(demo-gate.jpg) center 75%/cover}
+.gateBrand img{width:116px;border-radius:25%;box-shadow:0 0 0 1px #e1ba63,0 0 0 7px #f7c15920}
+.gateBrand h1{font:46px Georgia,serif;margin:14px 0 6px}.gateBrand em{color:#ffda8c;font-style:normal}.gateBrand p{font:italic 18px Georgia,serif;color:#ffdf95}
+.gateContent{min-width:0;padding:clamp(22px,4vw,54px);align-self:center}
+.gateContent h2{font:normal clamp(30px,3vw,39px)/1.13 Georgia,serif;color:#073f35;margin:24px 0 12px;text-wrap:balance}
+.gateContent p{color:#526862;margin:8px 0 18px}
+.gateNav,.accessActions,.reviewTitle{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.gateNav{font-size:13px;font-weight:600;color:#226457}
+.gateNav button{border:1px solid #d2e3da;padding:0 14px;border-radius:24px}
+.gateContent .wide{width:100%;min-height:51px;margin-top:12px;font-size:16px}
+.gateContent .wide.soft{background:#fff9eb;color:#745015;border:1px solid #efdbab}
+.secureNote{margin-top:25px;padding-top:18px;border-top:1px solid #dfebe5;font-size:14px;color:#4f645e;overflow-wrap:anywhere}
+.gateForm{width:min(780px,100%);background:white;border-radius:24px;border:1px solid #d8e5de;box-shadow:0 8px 42px #07352e0a}
+.gateForm .gateContent{padding:clamp(18px,4vw,38px)}
+.gateForm h2{font-size:30px;margin:14px 0 8px}
+.gateForm h3{font-size:18px;color:#094b40}
+.gateForm progress{width:100%;accent-color:#0a705a;height:10px;margin:15px 0}
+.fieldset,.reviewGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.fieldset label{font-weight:600;font-size:14px}
+.fieldset input,.fieldset select,.fieldset textarea{font-size:16px;font-weight:400;min-height:48px;max-width:100%;background:#fbfcfb}
+.span2{grid-column:1/-1}.accessActions{margin-top:22px;border-top:1px solid #dee6e2;padding-top:18px}
+.accessActions button{flex:1}.gateForm .reviewTitle{background:#eef6f1;padding:6px 14px;border-radius:10px;margin-top:16px}
+.reviewGrid>div{padding:9px 2px;overflow-wrap:anywhere}
+.gateForm .accept{display:flex;align-items:flex-start;gap:9px;font-size:15px}.accept input{accent-color:#086557;width:20px;height:20px;margin:2px 0;flex:none}
+#problem{color:#92370c;font-size:15px;font-weight:600;margin-top:10px}
+.gateForm details{padding:14px 0;border-top:1px solid #dce6e0;overflow-wrap:anywhere}.gateForm summary{cursor:pointer;font-weight:600}.gateForm summary small{margin-top:4px}
+.gateForm [data-go=decline]{color:#973724}.gateForm .warn{color:#824815;background:#fff1d9;padding:12px;border-radius:10px}
+.gateContent a{color:#086557;font-weight:600}.gateContent button:disabled{opacity:.5}
+@media(max-width:740px){
+#gate{padding:12px;align-items:start}.gateShell{grid-template-columns:1fr;border-radius:20px}.gateBrand{min-height:0;padding:28px 12px}.gateBrand:after{top:0;opacity:.24;background-position:center 55%}.gateBrand h1{font-size:35px;margin-top:10px}.gateBrand p{font-size:16px}.gateBrand img{width:86px}.gateContent h2{font-size:29px;margin-top:15px}.gateContent p{font-size:15px}.fieldset{display:block}.reviewGrid{gap:0 10px}.gateForm .accessActions{position:sticky;bottom:0;background:white;padding:12px 0 calc(10px + env(safe-area-inset-bottom))}.gateContent{padding:20px}.gateNav{font-size:12px}.secureNote{margin-top:18px}.gateForm h3{font-size:16px}}
+.identityRow{display:flex;align-items:center;gap:12px;padding:13px 15px;background:#f2f7f4;border-radius:15px;margin:10px 0 6px;color:#154c41;font-size:14px}
+.identityRow>span{display:grid;place-items:center;border-radius:50%;background:#dcebe3;flex:0 0 38px;height:38px;font: bold 18px Georgia}
+.identityRow div{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.identityRow small{display:block;font-weight:400;color:#526862}
+.identityRow a{margin-left:auto;white-space:nowrap;font-size:13px}
+.googleHelp{border-top:1px solid #e2ebe5;margin-top:20px;padding-top:14px;font-size:14px;color:#355950}
+.googleHelp summary{cursor:pointer;font-weight:600;text-align:center;line-height:36px}
+.googleHelp p{font-size:14px;margin-bottom:8px}
+.gateShell .link.wide{font-size:14px;margin:0;min-height:40px}
+@media(max-width:740px){.gateBrand{padding:19px 8px}.gateBrand img{width:64px}.gateBrand h1{font-size:30px;margin:6px auto 0}.gateBrand p{margin:4px}.gateNav span{flex:1}.identityRow{padding:10px;gap:8px;font-size:13px}.gateShell .gateContent{padding:17px}.gateShell .wide{min-height:46px}.googleHelp{margin-top:14px;padding-top:8px}}

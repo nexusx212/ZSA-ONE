@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZSA One • One Family. Every Generation.</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" href="emblem64.png">
+<link rel="apple-touch-icon" href="emblem192.png">
+<link rel="preload" as="image" href="emblem512.png" fetchpriority="high">
+<meta name="theme-color" content="#06483e">
+<script>
+/* This short-lived navigation hint controls presentation only. The Worker authorizes all data. */
+let entering=false
+try {
+ const until=Number(sessionStorage.getItem('zsaEntry'))
+ sessionStorage.removeItem('zsaEntry')
+ entering=until>Date.now()
+} catch { entering=document.referrer===location.origin+'/' }
+if(!entering)location.replace('/'+location.hash)
+</script>
+<style>
+.partners{font-size:clamp(12px,3.5vw,14px);letter-spacing:0;color:#164f45}
+.partners span{display:flex;align-items:center;justify-content:center;gap:10px;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:600;margin-bottom:7px}
+.partners span:before,.partners span:after{content:"";width:32px;height:1px;background:#bd9247}
+.partners i{font:italic 15px Georgia,serif;margin:0 3px;color:#846126}
+.partners strong{white-space:nowrap}
+
+@media(prefers-reduced-motion:no-preference){body{animation:appear .24s ease-out}@keyframes appear{from{opacity:0}}}
+</style>
+<link rel="stylesheet" href="main.css">
+</head>
+<body hidden>
+<header></header><main></main><dialog></dialog>
+<script src="houses.js"></script><script src="bank.js"></script><script src="loans.js"></script><script src="icons.js"></script><script src="hubs.js"></script><script src="countries.js"></script><script src="chat.js"></script><script src="member.js"></script><script src="identity.js"></script><script src="app.js"></script>
+<script>if(entering){if(document.querySelector('main footer'))document.body.hidden=false;else location.replace('/')} </script>
+</body></html>

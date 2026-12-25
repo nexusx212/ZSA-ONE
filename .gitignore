@@ -1,0 +1,12 @@
+dist/
+.openai/hosting.json
+.env*
+.dev.vars*
+.wrangler/
+node_modules/
+__pycache__/
+*.sqlite*
+*.db
+public/*.pdf
+public/private-*
+.venv/

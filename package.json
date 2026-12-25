@@ -1,0 +1,10 @@
+{
+  "name": "zsa-one",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node test.mjs && node enrollment-test.cjs && node ui-test.cjs"
+  }
+}
