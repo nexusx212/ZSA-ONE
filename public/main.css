@@ -103,8 +103,14 @@ dialog:has(.memberID) .wrap button{margin:0}
 .goldID .reverseHead img,.goldID .idTop img{box-shadow:0 0 0 1px #a3772b,0 0 0 3px #ffe9a4}
 .goldPreview{background:#ffedb6;border:1px solid #dcb055;color:#5e3b09;padding:0 12px;border-radius:12px}
 @media print{#printOnly .goldID{border-color:#ac7419;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printOnly .goldID .idBase{border-color:#ac7419}}
-.banktop .depositButton{min-height:46px;padding:0 26px;margin-top:18px;border-radius:12px;background:linear-gradient(110deg,#ffe6a3,#efc568);color:#15372f;box-shadow:0 3px 8px #002e2940;font-size:16px}
-@media(max-width:600px){.banktop .depositButton{width:100%}}
+.bankActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(326px,100%);gap:12px;margin-top:18px}
+.bankActions button{min-height:48px;padding:0 8px;border-radius:12px;font-size:16px}
+.bankActions .symbol{width:21px;height:21px}
+.bankActions .loanButton{background:#ffffff15;border:1px solid #fff1c9aa;color:#fff8e4}
+.bankActions .loanButton:hover{background:#ffffff26}
+.bankActions button:focus-visible{outline:3px solid white;outline-offset:3px}
+.bankActions .depositButton{background:linear-gradient(110deg,#ffe6a3,#efc568);color:#15372f;box-shadow:0 3px 8px #002e2940;font-size:16px}
+@media(max-width:600px){.bankActions{width:100%;gap:10px}.bankActions button{gap:6px;font-size:15px}}
 .pdfLink{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;text-decoration:none}.wrap:has(.pdfLink) > *{margin:0;flex:1;white-space:nowrap}
 .exitButton,.exitRow{color:#9c342b}
 .exitButton{border-radius:24px;min-width:44px;min-height:44px;border:1px solid #efd8d3;background:#fff9f7;padding:0 15px;white-space:nowrap;gap:7px}

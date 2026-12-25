@@ -11,7 +11,15 @@ assert(dlg.innerHTML.includes('href="/signout-with-chatgpt?return_to=%2F" target
 assert(dlg.innerHTML.includes(t('Cancel','Soke')))
 act('close')
 for(quarter of [3,4]){act("fin4");assert(dlg.innerHTML.includes('download="ZSA-Bank-Sample-2026-Q'+quarter+"-"+(ha?"ha":"en")+".pdf"));assert(dlg.innerHTML.includes("finCSV"))}quarter=4;
-d.ha=ha;assert(bankPage().includes("finDeposit"));let form=document.querySelector("#depositForm");form.elements={amount:{value:"5000"},purpose:{value:"0"}};form.reportValidity=()=>true;let ledger=JSON.stringify(sampleLedger);act("finDeposit");form.elements.purpose.value="1";form.elements.purpose.onchange();assert.equal(form.elements.amount.value,"1000");form.elements.purpose.value="0";form.elements.purpose.onchange();form.onsubmit({preventDefault(){}});assert.equal(d.finance[0].amount,5000);assert.equal(d.finance[0].type,6);act("finDraft0");assert(dlg.innerHTML.includes("5,000"));act("finDelete0");assert.equal(d.finance.length,0);assert.equal(JSON.stringify(sampleLedger),ledger);
+d.ha=ha
+const quickActions=bankPage().split('<div class="bankActions">')[1].split('</div>')[0]
+assert(quickActions.includes('data-a="finDeposit"'))
+assert(quickActions.includes('</button><button class="loanButton" data-a="loan:new">'))
+assert(quickActions.includes(t('Loan','Rance')+'</button>'))
+act('loan:new')
+assert(dlg.innerHTML.includes(t('Loan details','Bayanin rance')) && dlg.innerHTML.includes('name="amount"'))
+act('close')
+let form=document.querySelector("#depositForm");form.elements={amount:{value:"5000"},purpose:{value:"0"}};form.reportValidity=()=>true;let ledger=JSON.stringify(sampleLedger);act("finDeposit");form.elements.purpose.value="1";form.elements.purpose.onchange();assert.equal(form.elements.amount.value,"1000");form.elements.purpose.value="0";form.elements.purpose.onchange();form.onsubmit({preventDefault(){}});assert.equal(d.finance[0].amount,5000);assert.equal(d.finance[0].type,6);act("finDraft0");assert(dlg.innerHTML.includes("5,000"));act("finDelete0");assert.equal(d.finance.length,0);assert.equal(JSON.stringify(sampleLedger),ledger);
 d.ha=ha;act("goldPreview");assert.equal(dlg.innerHTML.split("goldID").length,3);assert(dlg.innerHTML.includes("Musa"));assert(!/member-placeholder.svg|1996|ZSA-DEMO01|Amina Musa Demo/.test(dlg.innerHTML));assert(!pass().includes("goldID"));assert(!backID(parentPreview).includes("Demo House 06"));for(let house=0;house<61;house++){assert(frontID({...parentPreview,house}).includes("goldID"))}
 assert(backID().includes("emblem512.png"));assert(pass().includes("flipTarget"));assert(pass().includes("reverseID"));assert(!frontID().includes("reverseID"));let face={},wallet={classList:{toggle:(k,v)=>face[k]=v},querySelector:s=>({setAttribute:(k,v)=>face[s+k]=v})};for(let back of [true,false]){setFace(wallet,back);assert.equal(face.turned,back);assert.equal(face[".reararia-hidden"],String(!back))}
 assert.equal(ageOn(profileBirth,"2026-12-20"),30);assert(pass().includes("1996"));
